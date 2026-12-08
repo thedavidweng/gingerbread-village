@@ -6,6 +6,9 @@ import { createDioramaBase } from './scene/dioramaBase';
 import { createClocktowerBakery } from './scene/clocktowerBakery';
 import { createCottages } from './scene/cottages';
 import { createCandyProps } from './scene/candyProps';
+import { createSkatingPond } from './scene/skatingPond';
+import { createCinnamonExpress } from './scene/cinnamonExpress';
+import { createSnowSystem } from './scene/snowSystem';
 import { createVillageState, MOOD_IDS } from './state/villageState';
 import { MOOD_PRESETS } from './state/moodPresets';
 import './style.css';
@@ -35,8 +38,14 @@ scene.add(base.group);
 const bakery = createClocktowerBakery(materials);
 const cottages = createCottages(materials);
 const candyProps = createCandyProps(materials);
-scene.add(bakery.group, cottages.group, candyProps.group);
+const pond = createSkatingPond(materials);
+const train = createCinnamonExpress(materials);
+const snow = createSnowSystem();
+scene.add(bakery.group, cottages.group, candyProps.group, pond.group, train.group, snow.group);
 const lighting = createLightingMoods(scene, camera, renderer);
+scene.traverse((object) => {
+  if (object instanceof THREE.Light || object.name === 'MoodSkyDome') pond.reflect(object);
+});
 
 const state = createVillageState();
 const buttons = [...app.querySelectorAll<HTMLButtonElement>('[data-mood]')];
@@ -69,7 +78,7 @@ const api = {
   toggleTour: state.toggleTour,
   togglePhotoMode: state.togglePhotoMode,
   toggleAudio: state.toggleAudio,
-  getTelemetry: () => ({ frameCount, webglRenderer, webglVersion: gl.getParameter(gl.VERSION) as string, ...bakery.getTelemetry(), ...lighting.getTelemetry() }),
+  getTelemetry: () => ({ frameCount, webglRenderer, webglVersion: gl.getParameter(gl.VERSION) as string, ...bakery.getTelemetry(), ...train.getTelemetry(), ...pond.getTelemetry(), ...lighting.getTelemetry() }),
 };
 declare global {
   interface Window { __BISCUIT_HOLLOW__: typeof api }
@@ -87,6 +96,9 @@ renderer.setAnimationLoop((time) => {
   bakery.update(dt, elapsed);
   cottages.update(dt, elapsed);
   candyProps.update(dt, elapsed);
+  pond.update(dt, elapsed);
+  train.update(dt, elapsed);
+  snow.update(dt, elapsed, state.getState().blizzardEnergy);
   lighting.update(dt, elapsed);
   lighting.render();
   frameCount++;
@@ -113,6 +125,9 @@ if (import.meta.hot) {
     bakery.dispose();
     cottages.dispose();
     candyProps.dispose();
+    pond.dispose();
+    train.dispose();
+    snow.dispose();
     materials.dispose();
     lighting.dispose();
     renderer.dispose();
