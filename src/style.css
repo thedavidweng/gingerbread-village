@@ -1,0 +1,19 @@
+:root {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #fff3da;
+  background: #101a30;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+header { position: absolute; top: 36px; left: 44px; pointer-events: none; }
+header p { font: 10px/1.5 system-ui, sans-serif; letter-spacing: 0.28em; color: #d3b88a; }
+h1 { font-weight: 400; font-size: clamp(30px, 4vw, 48px); margin: 8px 0; letter-spacing: -0.04em; }
+.caption { position: absolute; bottom: 24px; width: 100%; text-align: center; font-size: 15px; pointer-events: none; }
+.caption span { display: block; margin-top: 9px; font: 10px/1.5 system-ui, sans-serif; letter-spacing: 0.13em; color: #b6bed0; }
+@media (max-width: 600px) {
+  header { top: 20px; left: 22px; }
+  header p { font-size: 8px; }
+  .caption { font-size: 12px; bottom: 18px; }
+}
