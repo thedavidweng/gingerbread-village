@@ -261,7 +261,7 @@ function createTextureSet(name: string, sampler: Sampler, wrapping: WrappingMode
 const gingerbreadLight = rgb(0xa65e2e);
 const gingerbreadDark = rgb(0x8b451c);
 const toasted = rgb(0x5a280d);
-const icingBase = rgb(0xe2d2b8);
+const icingBase = rgb(0xf2e6d4);
 const icingPit = rgb(0xe7dac5);
 const snowBase = rgb(0xf2f6ff);
 const snowBlue = rgb(0xdce9fb);
@@ -457,11 +457,12 @@ export function createPatisserieMaterials(): PatisserieMaterials {
         bumpMap: icingMaps.bumpMap,
         bumpScale: 0.018,
         roughnessMap: icingMaps.roughnessMap,
-        roughness: 0.08,
+        roughness: 0.10,
         clearcoat: 1.0,
         clearcoatRoughness: 0.04,
+        ior: 1.65,
         specularIntensity: 1.0,
-        envMapIntensity: 1.8,
+        envMapIntensity: 0.15,
     });
 
     const peppermintMaps = textureSet("peppermint", peppermintSampler);
@@ -529,7 +530,7 @@ export function createPatisserieMaterials(): PatisserieMaterials {
     });
 
     // The emissive key stays white so the tinted map colours the glow once; per-tint
-    // intensities lift every pane's luminance above the bloom threshold (0.92).
+    // intensities lift every pane's luminance above the bloom threshold (1.05).
     const makeCandy = (name: string, hex: number, seed: number, emissiveIntensity: number): MeshPhysicalMaterial => {
         const maps = textureSet(`candy-${name}`, candySampler(hex, seed));
         return material({

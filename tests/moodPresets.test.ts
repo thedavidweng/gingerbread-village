@@ -85,7 +85,7 @@ describe('mood presets', () => {
       hemisphereIntensity: 0.55,
       bloomStrength: 0.45,
       bloomRadius: 0.5,
-      bloomThreshold: 0.92,
+      bloomThreshold: 1.05,
       exposure: 0.85,
       envIntensity: 0.06,
       auroraOpacity: 0,
@@ -117,6 +117,20 @@ describe('mood presets', () => {
       envIntensity: 0.05,
       auroraOpacity: 0,
     });
+  });
+
+  it('keeps bloom threshold at least 1.05 across presets and transitions', () => {
+    for (const id of MOOD_IDS) {
+      expect(MOOD_PRESETS[id].bloomThreshold).toBeGreaterThanOrEqual(1.05);
+    }
+
+    for (const fromId of MOOD_IDS) {
+      for (const toId of MOOD_IDS) {
+        for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+          expect(interpolateMood(MOOD_PRESETS[fromId], MOOD_PRESETS[toId], t).bloomThreshold).toBeGreaterThanOrEqual(1.05);
+        }
+      }
+    }
   });
 
   it('keeps exposure and environment intensity inside snow-safe bounds', () => {

@@ -247,7 +247,7 @@ export function createLightingMoods(
   const size = renderer.getSize(new THREE.Vector2());
   const composer = new EffectComposer(renderer);
   const renderPass = new RenderPass(scene, camera);
-  const bloomPass = new UnrealBloomPass(size, 0.45, 0.5, 0.92);
+  const bloomPass = new UnrealBloomPass(size, 0.45, 0.5, 1.05);
   const outputPass = new OutputPass();
   composer.addPass(renderPass);
   composer.addPass(bloomPass);
