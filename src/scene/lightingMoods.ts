@@ -198,15 +198,17 @@ export function createLightingMoods(
           (1.0 - smoothstep(0.94, 1.0, x)) *
           smoothstep(0.0, 0.1, y) *
           (1.0 - smoothstep(0.86, 1.0, y));
-        float lowerBrightness = mix(1.35, 0.28, pow(y, 0.72));
-        float alpha = clamp(uOpacity * edgeFade * rays * lowerBrightness, 0.0, 1.0);
+        float lowerBrightness = mix(0.78, 0.42, pow(y, 0.8));
+        float alpha = clamp(uOpacity * edgeFade * rays * lowerBrightness, 0.0, 0.85);
 
-        vec3 emerald = vec3(0.04, 1.0, 0.34);
-        vec3 cyan = vec3(0.03, 0.78, 1.0);
-        vec3 violet = vec3(0.48, 0.22, 1.0);
-        vec3 color = mix(emerald, cyan, smoothstep(0.12, 0.58, y));
-        color = mix(color, violet, smoothstep(0.52, 1.0, y));
-        color *= 0.72 + rays * 0.48;
+        vec3 emerald = vec3(0.02, 0.82, 0.32);
+        vec3 teal = vec3(0.02, 0.6, 0.62);
+        vec3 violet = vec3(0.42, 0.12, 0.85);
+        vec3 magenta = vec3(0.7, 0.1, 0.62);
+        vec3 color = mix(emerald, teal, smoothstep(0.2, 0.55, y));
+        color = mix(color, violet, smoothstep(0.5, 0.82, y));
+        color = mix(color, magenta, smoothstep(0.82, 1.0, y));
+        color *= 0.7 + rays * 0.3;
         gl_FragColor = vec4(color, alpha);
       }
     `,
@@ -220,9 +222,9 @@ export function createLightingMoods(
   const auroraGroup = new THREE.Group();
   auroraGroup.name = 'AuroraCurtains';
   const curtainLayouts = [
-    { x: -20, y: 12, z: -30, phase: 0, rotation: -0.05 },
-    { x: -26, y: 16, z: -38, phase: 1.9, rotation: -0.07 },
-    { x: -32, y: 20, z: -46, phase: 3.8, rotation: -0.09 },
+    { x: -20, y: 3.5, z: -30, phase: 0, rotation: -0.05 },
+    { x: -26, y: 4.5, z: -38, phase: 1.9, rotation: -0.07 },
+    { x: -32, y: 5.5, z: -46, phase: 3.8, rotation: -0.09 },
   ];
   for (const [index, layout] of curtainLayouts.entries()) {
     const geometry = createAuroraGeometry(layout.phase);
@@ -232,6 +234,7 @@ export function createLightingMoods(
     curtain.position.set(layout.x, layout.y, layout.z);
     // Face the hero camera so the curtains span the sky behind the island.
     curtain.rotation.set(0, Math.atan2(25, 33), layout.rotation);
+    curtain.scale.y = 0.34;
     curtain.renderOrder = 10 + index;
     auroraGroup.add(curtain);
   }

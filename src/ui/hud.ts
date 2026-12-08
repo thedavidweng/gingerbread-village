@@ -106,6 +106,7 @@ export function createHud(
 
   function update(snapshot: VillageSnapshot): void {
     root.hidden = snapshot.photoMode;
+    root.dataset.mood = snapshot.mood;
     if (snapshot.photoMode) root.querySelectorAll('details').forEach(menu => { menu.open = false; });
 
     for (const button of moodButtons) {
