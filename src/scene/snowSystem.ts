@@ -46,6 +46,7 @@ function wrapRange(value: number, min: number, max: number): number {
 export type SnowSystem = {
   group: Group;
   update(dt: number, elapsed: number, blizzardEnergy: number): void;
+  getTelemetry(): { snowEnergy: number; snowParticleCount: number };
   dispose(): void;
 };
 
@@ -148,12 +149,20 @@ export function createSnowSystem(): SnowSystem {
   group.add(points);
 
   let disposed = false;
+  let snowEnergy = 0;
+  let snowParticleCount = CALM_COUNT;
 
   function update(dt: number, elapsed: number, blizzardEnergy: number): void {
     if (disposed || !Number.isFinite(dt) || dt <= 0) return;
-    const energy = clamp01(Number.isFinite(blizzardEnergy) ? blizzardEnergy : 0);
-    const activeCount = Math.round(CALM_COUNT + (COUNT - CALM_COUNT) * energy);
-    geometry.setDrawRange(0, activeCount);
+    const targetEnergy = clamp01(Number.isFinite(blizzardEnergy) ? blizzardEnergy : 0);
+    if (targetEnergy > snowEnergy) {
+      snowEnergy = Math.min(targetEnergy, snowEnergy + dt / 0.17);
+    } else {
+      snowEnergy = Math.max(targetEnergy, snowEnergy - dt / 3);
+    }
+    const energy = snowEnergy;
+    snowParticleCount = Math.round(CALM_COUNT + (COUNT - CALM_COUNT) * energy);
+    geometry.setDrawRange(0, snowParticleCount);
     material.uniforms.uTime.value = elapsed;
     material.uniforms.uIntensity.value = energy;
 
@@ -195,5 +204,10 @@ export function createSnowSystem(): SnowSystem {
     material.dispose();
   }
 
-  return { group, update, dispose };
+  return {
+    group,
+    update,
+    getTelemetry: () => ({ snowEnergy, snowParticleCount }),
+    dispose,
+  };
 }
