@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { BufferGeometry, Material, Mesh, MeshPhysicalMaterial, Points } from 'three';
+import { BufferGeometry, Material, Mesh, MeshPhysicalMaterial, Points, Raycaster, Vector3 } from 'three';
 import type { PatisserieMaterials } from '../src/materials/patisserieMaterials';
 import { POND_POSITION, POND_RADIUS, getTerrainHeight } from '../src/math/villageLayout';
 import { createSkatingPond } from '../src/scene/skatingPond';
@@ -62,6 +62,38 @@ describe('cinnamon express', () => {
       const point = curve.getPointAt(step / 200);
       expect(Math.hypot(point.x, point.z)).toBeGreaterThan(12);
       expect(point.y - getTerrainHeight(point.x, point.z)).toBeGreaterThan(1.6);
+    }
+  });
+
+  it('hits the upward wafer deck top around the whole loop including the seam', () => {
+    const train = createCinnamonExpress(materials());
+    try {
+      const deck = train.group.getObjectByName('WaferTrestleDeck') as Mesh;
+      train.group.updateMatrixWorld(true);
+      const positions = deck.geometry.getAttribute('position');
+      const vertex = (row: number, offset: number) => new Vector3(
+        positions.getX(row * 4 + offset),
+        positions.getY(row * 4 + offset),
+        positions.getZ(row * 4 + offset),
+      );
+      const raycaster = new Raycaster();
+      const down = new Vector3(0, -1, 0);
+      for (let segment = 0; segment < 360; segment += 1) {
+        const left0 = vertex(segment, 0);
+        const right0 = vertex(segment, 1);
+        const left1 = vertex(segment + 1, 0);
+        const right1 = vertex(segment + 1, 1);
+        for (const triangle of [[left0, left1, right0], [right0, left1, right1]]) {
+          const centroid = triangle[0].clone().add(triangle[1]).add(triangle[2]).multiplyScalar(1 / 3);
+          raycaster.set(new Vector3(centroid.x, centroid.y + 1, centroid.z), down);
+          const hit = raycaster.intersectObject(deck, false)[0];
+          if (!hit) throw new Error(`no WaferTrestleDeck hit at segment ${segment}`);
+          expect(Math.abs(hit.point.y - centroid.y)).toBeLessThanOrEqual(1e-5);
+          expect(hit.face!.normal.y).toBeGreaterThan(0.9);
+        }
+      }
+    } finally {
+      train.dispose();
     }
   });
 

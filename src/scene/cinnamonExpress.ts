@@ -70,10 +70,10 @@ function deckGeometry(curve: CatmullRomCurve3, halfWidth: number, thickness: num
   for (let i = 0; i < SAMPLES; i += 1) {
     const a = i * 4;
     const b = a + 4;
-    indices.push(a, b, a + 1, a + 1, b, b + 1);
-    indices.push(a + 2, a + 3, b + 2, a + 3, b + 3, b + 2);
-    indices.push(a, a + 2, b, a + 2, b + 2, b);
-    indices.push(a + 1, b + 1, a + 3, a + 3, b + 1, b + 3);
+    indices.push(a, a + 1, b, a + 1, b + 1, b);
+    indices.push(a + 2, b + 2, a + 3, a + 3, b + 2, b + 3);
+    indices.push(a, b, a + 2, a + 2, b, b + 2);
+    indices.push(a + 1, a + 3, b + 1, a + 3, b + 3, b + 1);
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
