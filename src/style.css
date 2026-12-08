@@ -5,15 +5,22 @@
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
+html, body, #app { width: 100%; height: 100%; }
 body { margin: 0; overflow: hidden; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 header { position: absolute; top: 36px; left: 44px; pointer-events: none; }
 header p { font: 10px/1.5 system-ui, sans-serif; letter-spacing: 0.28em; color: #d3b88a; }
 h1 { font-weight: 400; font-size: clamp(30px, 4vw, 48px); margin: 8px 0; letter-spacing: -0.04em; }
-.caption { position: absolute; bottom: 24px; width: 100%; text-align: center; font-size: 15px; pointer-events: none; }
+.moods { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); display: flex; padding: 6px; gap: 4px; border: 1px solid #fff3da26; border-radius: 28px; background: #101a3080; backdrop-filter: blur(18px); white-space: nowrap; }
+.moods button { border: 0; border-radius: 22px; background: transparent; color: #d7dbe5; padding: 11px 15px; font: 11px/1.3 system-ui, sans-serif; cursor: pointer; }
+.moods button[aria-pressed="true"] { background: #fff3da; color: #35281e; }
+.moods button:focus-visible { outline: 2px solid #ffc88a; outline-offset: 3px; }
+.caption { position: absolute; bottom: 16px; width: 100%; text-align: center; font-size: 13px; pointer-events: none; }
 .caption span { display: block; margin-top: 9px; font: 10px/1.5 system-ui, sans-serif; letter-spacing: 0.13em; color: #b6bed0; }
 @media (max-width: 600px) {
   header { top: 20px; left: 22px; }
   header p { font-size: 8px; }
   .caption { font-size: 12px; bottom: 18px; }
+  .moods { max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: center; width: max-content; bottom: 78px; border-radius: 20px; }
+  .moods button { padding: 9px 10px; font-size: 10px; }
 }
