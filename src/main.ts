@@ -43,6 +43,8 @@ const train = createCinnamonExpress(materials);
 const snow = createSnowSystem();
 scene.add(bakery.group, cottages.group, candyProps.group, pond.group, train.group, snow.group);
 const lighting = createLightingMoods(scene, camera, renderer);
+// An explicit map keeps icing's gloss independent of the conservative snow lighting.
+materials.icing.envMap = scene.environment;
 scene.traverse((object) => {
   if (object instanceof THREE.Light || object.name === 'MoodSkyDome') pond.reflect(object);
 });

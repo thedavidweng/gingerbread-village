@@ -339,9 +339,10 @@ export function createClocktowerBakery(materials: PatisserieMaterials): Clocktow
   const stainedGlassMaterial = ownMaterial(
     new MeshStandardMaterial({
       map: windowTexture,
-      emissive: 0xff9a38,
+      // White keeps the painted pane colours from being tinted twice below the bloom threshold.
+      emissive: 0xffffff,
       emissiveMap: windowTexture,
-      emissiveIntensity: 1.9,
+      emissiveIntensity: 3.2,
       transparent: true,
       opacity: 0.86,
       roughness: 0.18,
@@ -352,7 +353,7 @@ export function createClocktowerBakery(materials: PatisserieMaterials): Clocktow
     new MeshStandardMaterial({
       color: 0xffbe55,
       emissive: 0xff8f24,
-      emissiveIntensity: 1.8,
+      emissiveIntensity: 3.2,
       roughness: 0.25,
       side: DoubleSide,
     }),

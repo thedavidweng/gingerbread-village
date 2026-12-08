@@ -457,9 +457,12 @@ export function createPatisserieMaterials(): PatisserieMaterials {
         bumpMap: icingMaps.bumpMap,
         bumpScale: 0.018,
         roughnessMap: icingMaps.roughnessMap,
-        roughness: 0.18,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.12,
+        roughness: 0.14,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        // Applies once main.ts binds the room environment explicitly; about five times the
+        // scene's conservative snow level, enough for crisp gloss without making icing glow.
+        envMapIntensity: 0.3,
     });
 
     const peppermintMaps = textureSet("peppermint", peppermintSampler);
@@ -526,7 +529,9 @@ export function createPatisserieMaterials(): PatisserieMaterials {
         anisotropy: 0.55,
     });
 
-    const makeCandy = (name: string, hex: number, seed: number): MeshPhysicalMaterial => {
+    // The emissive key stays white so the tinted map colours the glow once; per-tint
+    // intensities lift every pane's luminance above the bloom threshold (0.92).
+    const makeCandy = (name: string, hex: number, seed: number, emissiveIntensity: number): MeshPhysicalMaterial => {
         const maps = textureSet(`candy-${name}`, candySampler(hex, seed));
         return material({
             map: maps.map,
@@ -534,9 +539,9 @@ export function createPatisserieMaterials(): PatisserieMaterials {
             bumpScale: 0.014,
             roughnessMap: maps.roughnessMap,
             roughness: 0.15,
-            emissive: hex,
+            emissive: 0xffffff,
             emissiveMap: maps.map,
-            emissiveIntensity: 1.7,
+            emissiveIntensity,
             transmission: 0.25,
             transparent: true,
             opacity: 0.88,
@@ -548,10 +553,10 @@ export function createPatisserieMaterials(): PatisserieMaterials {
     };
 
     const candyGlass = {
-        honey: makeCandy("honey", 0xffb84d, 201),
-        amber: makeCandy("amber", 0xff942e, 211),
-        ruby: makeCandy("ruby", 0xe84855, 221),
-        emerald: makeCandy("emerald", 0x48c98a, 231),
+        honey: makeCandy("honey", 0xffb84d, 201, 2.8),
+        amber: makeCandy("amber", 0xff942e, 211, 3.2),
+        ruby: makeCandy("ruby", 0xe84855, 221, 5.2),
+        emerald: makeCandy("emerald", 0x48c98a, 231, 3.0),
     };
 
     const gumdropMaps = textureSet("gumdrop-sugar", gumdropSampler);
