@@ -44,7 +44,7 @@ function onMoodClick(event: Event) {
 }
 function onKeyDown(event: KeyboardEvent) {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-  if ((event.target as HTMLElement).matches('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.target instanceof Element && event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
   const id = MOOD_IDS[Number(event.key) - 1];
   if (id) state.setMood(id);
 }

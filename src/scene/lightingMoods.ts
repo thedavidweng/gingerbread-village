@@ -315,6 +315,8 @@ export function createLightingMoods(
     },
 
     render() {
+      // Keep the backdrop around the viewer even beyond the portrait fit distance.
+      sky.position.copy(camera.position);
       composer.render();
     },
 

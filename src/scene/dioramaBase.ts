@@ -170,6 +170,32 @@ function signShape(): Shape {
   return shape;
 }
 
+function normalizeCapUVs(geometry: BufferGeometry): void {
+  const position = geometry.getAttribute('position');
+  const uv = geometry.getAttribute('uv');
+  const capGroups = geometry.groups.filter((group) => group.materialIndex === 0);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const group of capGroups) {
+    for (let i = group.start; i < group.start + group.count; i += 1) {
+      minX = Math.min(minX, position.getX(i));
+      maxX = Math.max(maxX, position.getX(i));
+      minY = Math.min(minY, position.getY(i));
+      maxY = Math.max(maxY, position.getY(i));
+    }
+  }
+  const width = maxX - minX;
+  const height = maxY - minY;
+  for (const group of capGroups) {
+    for (let i = group.start; i < group.start + group.count; i += 1) {
+      uv.setXY(i, (position.getX(i) - minX) / width, (position.getY(i) - minY) / height);
+    }
+  }
+  uv.needsUpdate = true;
+}
+
 function isPathClear(x: number, z: number): boolean {
   const pond = Math.hypot(x - POND_POSITION.x, z - POND_POSITION.z) > POND_RADIUS + 0.55;
   const bakery = Math.hypot(x - BAKERY_POSITION.x, z - BAKERY_POSITION.z) > 2.6;
@@ -216,6 +242,7 @@ export function createDioramaBase(materials: PatisserieMaterials): DioramaBase {
   group.name = 'DioramaBase';
   const geometries: BufferGeometry[] = [];
   const ownedMaterials: Material[] = [];
+  const instancedMeshes: InstancedMesh[] = [];
   const lights: PointLight[] = [];
   const own = <T extends BufferGeometry>(geometry: T) => {
     geometries.push(geometry);
@@ -239,6 +266,7 @@ export function createDioramaBase(materials: PatisserieMaterials): DioramaBase {
     m.castShadow = true;
     m.receiveShadow = true;
     group.add(m);
+    instancedMeshes.push(m);
     return m;
   };
 
@@ -345,6 +373,7 @@ export function createDioramaBase(materials: PatisserieMaterials): DioramaBase {
 
   // Iced gingerbread welcome signs away from the front sightline.
   const sign = own(new ExtrudeGeometry(signShape(), { depth: 0.12, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3, curveSegments: 24 }));
+  normalizeCapUVs(sign);
   const borderPoints = signShape()
     .getSpacedPoints(80)
     .slice(0, -1)
@@ -408,6 +437,7 @@ export function createDioramaBase(materials: PatisserieMaterials): DioramaBase {
     group,
     dispose() {
       group.removeFromParent();
+      instancedMeshes.forEach((m) => m.dispose());
       geometries.forEach((g) => g.dispose());
       ownedMaterials.forEach((m) => m.dispose());
       nameTexture.dispose();

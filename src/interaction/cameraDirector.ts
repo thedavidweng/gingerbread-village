@@ -6,7 +6,7 @@ const HERO_TARGET = new Vector3(0, -0.5, 0);
 const HERO_DIRECTION = HERO_POSITION.clone().sub(HERO_TARGET).normalize();
 const HERO_DISTANCE = HERO_POSITION.distanceTo(HERO_TARGET);
 
-const PLINTH_RADIUS = 18.7;
+const PLINTH_RADIUS = 18.77;
 const PLINTH_BOTTOM = -2.6;
 const PLINTH_TOP = 3;
 const FIT_MARGIN = 1.15;
@@ -128,6 +128,11 @@ export function createCameraDirector(camera: PerspectiveCamera, canvas: HTMLCanv
     if (distance < requiredDistance) {
       moveCamera(direction, requiredDistance);
     }
+    controls.maxDistance = Math.max(110, requiredDistance * 1.25);
+    if (camera.far < requiredDistance + 150) {
+      camera.far = requiredDistance + 150;
+      camera.updateProjectionMatrix();
+    }
   }
 
   camera.position.copy(HERO_POSITION);
@@ -154,6 +159,11 @@ export function createCameraDirector(camera: PerspectiveCamera, canvas: HTMLCanv
       controls.target.copy(HERO_TARGET);
       const requiredDistance = minimumFitDistance(HERO_DIRECTION);
       moveCamera(HERO_DIRECTION, Math.max(HERO_DISTANCE, requiredDistance));
+      controls.maxDistance = Math.max(110, requiredDistance * 1.25);
+      if (camera.far < requiredDistance + 150) {
+        camera.far = requiredDistance + 150;
+        camera.updateProjectionMatrix();
+      }
       camera.lookAt(controls.target);
       controls.update();
     },
