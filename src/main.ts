@@ -3,6 +3,9 @@ import { createCameraDirector } from './interaction/cameraDirector';
 import { createLightingMoods } from './scene/lightingMoods';
 import { createPatisserieMaterials } from './materials/patisserieMaterials';
 import { createDioramaBase } from './scene/dioramaBase';
+import { createClocktowerBakery } from './scene/clocktowerBakery';
+import { createCottages } from './scene/cottages';
+import { createCandyProps } from './scene/candyProps';
 import { createVillageState, MOOD_IDS } from './state/villageState';
 import { MOOD_PRESETS } from './state/moodPresets';
 import './style.css';
@@ -29,6 +32,10 @@ const director = createCameraDirector(camera, renderer.domElement);
 const materials = createPatisserieMaterials();
 const base = createDioramaBase(materials);
 scene.add(base.group);
+const bakery = createClocktowerBakery(materials);
+const cottages = createCottages(materials);
+const candyProps = createCandyProps(materials);
+scene.add(bakery.group, cottages.group, candyProps.group);
 const lighting = createLightingMoods(scene, camera, renderer);
 
 const state = createVillageState();
@@ -62,7 +69,7 @@ const api = {
   toggleTour: state.toggleTour,
   togglePhotoMode: state.togglePhotoMode,
   toggleAudio: state.toggleAudio,
-  getTelemetry: () => ({ frameCount, webglRenderer, webglVersion: gl.getParameter(gl.VERSION) as string, ...lighting.getTelemetry() }),
+  getTelemetry: () => ({ frameCount, webglRenderer, webglVersion: gl.getParameter(gl.VERSION) as string, ...bakery.getTelemetry(), ...lighting.getTelemetry() }),
 };
 declare global {
   interface Window { __BISCUIT_HOLLOW__: typeof api }
@@ -77,6 +84,9 @@ renderer.setAnimationLoop((time) => {
   state.update(dt);
   lastTime = time;
   director.update(dt);
+  bakery.update(dt, elapsed);
+  cottages.update(dt, elapsed);
+  candyProps.update(dt, elapsed);
   lighting.update(dt, elapsed);
   lighting.render();
   frameCount++;
@@ -100,6 +110,9 @@ if (import.meta.hot) {
     unsubscribe();
     director.dispose();
     base.dispose();
+    bakery.dispose();
+    cottages.dispose();
+    candyProps.dispose();
     materials.dispose();
     lighting.dispose();
     renderer.dispose();
