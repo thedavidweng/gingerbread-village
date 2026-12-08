@@ -84,7 +84,11 @@ hud.update(previous);
 const unsubscribe = state.subscribe((snapshot) => {
   if (snapshot.mood !== previous.mood) lighting.setMood(snapshot.mood);
   if (snapshot.tourActive !== previous.tourActive) director.setTour(snapshot.tourActive);
-  if (snapshot.audioEnabled !== previous.audioEnabled) void sound.setEnabled(snapshot.audioEnabled);
+  if (snapshot.audioEnabled !== previous.audioEnabled) {
+    void sound.setEnabled(snapshot.audioEnabled).catch(() => {
+      if (state.getState().audioEnabled) state.toggleAudio();
+    });
+  }
   if (snapshot.photoMode && !previous.photoMode && document.activeElement instanceof HTMLElement) document.activeElement.blur();
   if (snapshot.mood !== previous.mood || snapshot.activeLandmark !== previous.activeLandmark || snapshot.tourActive !== previous.tourActive || snapshot.audioEnabled !== previous.audioEnabled || snapshot.photoMode !== previous.photoMode) hud.update(snapshot);
   previous = snapshot;

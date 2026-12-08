@@ -17,7 +17,25 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   color: #fff3da;
   pointer-events: none;
 }
-.hud[hidden] { display: none !important; }
+.hud-photo-mode > :not(.hud-restore) { display: none !important; }
+.hud-restore {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #fff3da26;
+  border-radius: 999px;
+  background: #101a3066;
+  color: #fff3dab8;
+  cursor: pointer;
+  font: 10px/1.2 system-ui, sans-serif;
+  pointer-events: auto;
+}
+.hud-restore[hidden] { display: none; }
+.hud-restore kbd { margin-left: 5px; font: inherit; opacity: 0.65; }
+.hud-restore:hover { background: #101a30b3; color: #fff3da; }
+.hud-restore:focus-visible { outline: 2px solid #ffc88a; outline-offset: 2px; }
 
 .hud-header {
   position: absolute;

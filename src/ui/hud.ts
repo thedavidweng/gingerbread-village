@@ -53,7 +53,8 @@ export function createHud(
       <button type="button" class="hud-control" data-action="audio" aria-pressed="false">Sound off</button>
       <button type="button" class="hud-control" data-action="photo" aria-pressed="false" aria-keyshortcuts="h">Photo Mode <kbd aria-hidden="true">H</kbd></button>
     </div>
-    <p class="hud-caption">Drag to wander · Scroll to explore</p>`;
+    <p class="hud-caption">Drag to wander · Scroll to explore</p>
+    <button type="button" class="hud-restore" data-action="photo" aria-label="Exit Photo Mode" aria-keyshortcuts="h" hidden>Show controls <kbd aria-hidden="true">H</kbd></button>`;
   container.append(root);
 
   const moodButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-mood]')];
@@ -61,6 +62,7 @@ export function createHud(
   const tourButton = root.querySelector<HTMLButtonElement>('[data-action="tour"]')!;
   const audioButton = root.querySelector<HTMLButtonElement>('[data-action="audio"]')!;
   const photoButton = root.querySelector<HTMLButtonElement>('[data-action="photo"]')!;
+  const restoreButton = root.querySelector<HTMLButtonElement>('.hud-restore')!;
 
   function closeMenu(button: HTMLButtonElement) {
     const menu = button.closest('details');
@@ -68,6 +70,7 @@ export function createHud(
   }
 
   function onClick(event: MouseEvent) {
+    event.stopPropagation();
     if (!(event.target instanceof Element)) return;
     const summary = event.target.closest('summary');
     if (summary) {
@@ -105,7 +108,8 @@ export function createHud(
   }
 
   function update(snapshot: VillageSnapshot): void {
-    root.hidden = snapshot.photoMode;
+    root.classList.toggle('hud-photo-mode', snapshot.photoMode);
+    restoreButton.hidden = !snapshot.photoMode;
     root.dataset.mood = snapshot.mood;
     if (snapshot.photoMode) root.querySelectorAll('details').forEach(menu => { menu.open = false; });
 
@@ -128,11 +132,16 @@ export function createHud(
   function dispose(): void {
     root.removeEventListener('click', onClick);
     root.removeEventListener('toggle', onToggle, true);
+    restoreButton.removeEventListener('pointerdown', stopPointer);
+    restoreButton.removeEventListener('pointerup', stopPointer);
     root.remove();
   }
 
   root.addEventListener('click', onClick);
   root.addEventListener('toggle', onToggle, true);
+  function stopPointer(event: Event) { event.stopPropagation(); }
+  restoreButton.addEventListener('pointerdown', stopPointer);
+  restoreButton.addEventListener('pointerup', stopPointer);
 
   return { update, dispose };
 }

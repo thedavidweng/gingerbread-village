@@ -621,6 +621,22 @@ export function createCottages(materials: PatisserieMaterials): Cottages {
   group.name = 'Cottages';
   const geometries = new Set<BufferGeometry>();
   const ownedMaterials = new Set<Material>();
+  const windowLevels = new Map<MeshStandardMaterial, number>();
+  const windowGlass = (material: typeof materials.candyGlass.honey) => {
+    const glass = material.clone();
+    ownedMaterials.add(glass);
+    windowLevels.set(glass, glass.emissiveIntensity);
+    return glass;
+  };
+  materials = {
+    ...materials,
+    candyGlass: {
+      honey: windowGlass(materials.candyGlass.honey),
+      amber: windowGlass(materials.candyGlass.amber),
+      ruby: windowGlass(materials.candyGlass.ruby),
+      emerald: windowGlass(materials.candyGlass.emerald),
+    },
+  };
   const smokePuffs: SmokePuff[] = [];
   const own = <T extends BufferGeometry>(geometry: T): T => {
     geometries.add(geometry);
@@ -712,10 +728,21 @@ export function createCottages(materials: PatisserieMaterials): Cottages {
   }
 
   const disposeBatches = group.children.map(cottage => batchStaticMeshes(cottage as Group, smokePuffs.map(puff => puff.mesh)));
+  const windows: { mesh: Mesh<BufferGeometry, MeshStandardMaterial>; base: number }[] = [];
+  group.traverse(object => {
+    if (!(object instanceof Mesh) || !windowLevels.has(object.material)) return;
+    windows.push({ mesh: object, base: windowLevels.get(object.material)! });
+  });
   let surge = 0;
   let surgeTravel = 0;
+  const updateWindows = () => {
+    for (const [material, base] of windowLevels) material.emissiveIntensity = base * (1 + surge * 1.6);
+    // Hover temporarily replaces materials, so animate the displayed glass too.
+    for (const { mesh, base } of windows) mesh.material.emissiveIntensity = base * (1 + surge * 1.6);
+  };
   const updateSmoke = (dt: number, elapsed: number): void => {
     surge = Math.max(0, surge - dt * 0.72);
+    updateWindows();
     surgeTravel += dt * surge * 0.42;
     for (const puff of smokePuffs) {
       const cycle = (puff.phase + elapsed * 0.115 * puff.speed + surgeTravel * puff.speed) % 1;
@@ -744,6 +771,7 @@ export function createCottages(materials: PatisserieMaterials): Cottages {
     },
     react(): void {
       surge = 1;
+      updateWindows();
     },
     dispose(): void {
       if (disposed) return;

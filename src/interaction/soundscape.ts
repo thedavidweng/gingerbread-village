@@ -132,7 +132,9 @@ export function createSoundscape(): Soundscape {
     const now = context.currentTime;
     const gain = masterGain.gain;
     const target = enabled ? MASTER_LEVEL : 0;
-    gain.cancelAndHoldAtTime(now);
+    const currentValue = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(currentValue, now);
     gain.linearRampToValueAtTime(target, now + FADE_SECONDS);
   }
 
@@ -209,10 +211,17 @@ export function createSoundscape(): Soundscape {
       if (disposed) return;
       desiredEnabled = enabled;
       const version = ++requestVersion;
-      if (enabled && !context) createContext();
-      rampMaster(enabled);
-      if (enabled && context?.state === 'suspended') await context.resume();
-      if (!disposed && version === requestVersion) rampMaster(desiredEnabled);
+      try {
+        if (enabled && !context) createContext();
+        rampMaster(enabled);
+        if (enabled && context?.state === 'suspended') await context.resume();
+        if (!disposed && version === requestVersion) rampMaster(desiredEnabled);
+      } catch (error) {
+        if (disposed || version !== requestVersion) return;
+        desiredEnabled = false;
+        rampMaster(false);
+        throw error;
+      }
     },
 
     playLandmark(id: LandmarkId): void {

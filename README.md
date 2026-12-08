@@ -41,9 +41,11 @@ camera closer and sets off a small celebration. Procedural sound starts muted.
 | `1`–`4` | Cozy Twilight, Golden Morning, Northern Lights, Oven-Fresh Midnight |
 | `Space` | Shake Snow |
 | `T` | Director Tour |
-| `H` | Hide all controls for a photo, or restore them |
+| `H` | Hide the title and dock for a photo, or restore them |
 | `M` | Toggle procedural sound |
 | `R` | Return to the overview |
+
+In Photo Mode, the subtle **Show controls** corner button also restores the HUD.
 
 ## Architecture
 

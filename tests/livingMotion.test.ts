@@ -5,6 +5,7 @@ import { POND_POSITION, POND_RADIUS, getTerrainHeight } from '../src/math/villag
 import { createSkatingPond } from '../src/scene/skatingPond';
 import { createCinnamonExpress, createTrainCurve } from '../src/scene/cinnamonExpress';
 import { createSnowSystem } from '../src/scene/snowSystem';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 
 function materials(): PatisserieMaterials {
   const make = () => new MeshPhysicalMaterial();
@@ -31,6 +32,8 @@ describe('skating pond', () => {
     const disposals = sharedMaterialDisposals(shared);
     const pond = createSkatingPond(shared);
     const ice = pond.group.getObjectByName('ReflectiveSugarGlassIce')!;
+    const target = (ice as Reflector).getRenderTarget();
+    expect([target.width, target.height]).toEqual([256, 256]);
     for (let step = 0; step <= 16; step++) {
       const angle = (step / 16) * Math.PI * 2;
       expect(ice.position.y).toBeGreaterThan(getTerrainHeight(POND_POSITION.x + Math.cos(angle) * POND_RADIUS, POND_POSITION.z + Math.sin(angle) * POND_RADIUS));

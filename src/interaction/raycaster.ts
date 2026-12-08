@@ -1,4 +1,5 @@
-import { Color, Mesh, Raycaster, Vector2, type Camera, type Material, type Object3D } from 'three';
+import { Color, Mesh, Raycaster, ShaderMaterial, Vector2, type Camera, type Material, type Object3D } from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import type { LandmarkId } from '../state/villageState';
 
 const HIGHLIGHT_COLOR = new Color(0xffd78a);
@@ -78,6 +79,8 @@ export function createLandmarkRaycaster(
     root.traverse((object) => {
       if (!(object instanceof Mesh) || !meshCanRender(object)) return;
       const original = object.material;
+      // Shader uniforms can own live render targets, which material.clone() duplicates.
+      if (object instanceof Reflector || (Array.isArray(original) ? original : [original]).some(material => material instanceof ShaderMaterial)) return;
       if (Array.isArray(original)) {
         const clones = original.map(cloneHighlightMaterial);
         object.material = clones;

@@ -72,8 +72,8 @@ export function createSkatingPond(materials: PatisserieMaterials): SkatingPond {
   const iceY = terrainMax + 0.08;
 
   const ice = new Reflector(own(new CircleGeometry(POND_RADIUS, 96)), {
-    textureWidth: 512,
-    textureHeight: 512,
+    textureWidth: 256,
+    textureHeight: 256,
     color: 0x9fc4d8,
     clipBias: 0.003,
   });

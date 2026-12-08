@@ -222,9 +222,9 @@ export function createLightingMoods(
   const auroraGroup = new THREE.Group();
   auroraGroup.name = 'AuroraCurtains';
   const curtainLayouts = [
-    { x: -20, y: 3.5, z: -30, phase: 0, rotation: -0.05 },
-    { x: -26, y: 4.5, z: -38, phase: 1.9, rotation: -0.07 },
-    { x: -32, y: 5.5, z: -46, phase: 3.8, rotation: -0.09 },
+    { x: -20, y: -3, z: -30, phase: 0, rotation: -0.05 },
+    { x: -26, y: -2, z: -38, phase: 1.9, rotation: -0.07 },
+    { x: -32, y: -1, z: -46, phase: 3.8, rotation: -0.09 },
   ];
   for (const [index, layout] of curtainLayouts.entries()) {
     const geometry = createAuroraGeometry(layout.phase);

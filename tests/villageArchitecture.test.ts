@@ -64,6 +64,43 @@ describe('clocktower bakery', () => {
 });
 
 describe('cottages', () => {
+  it('surges owned window glass with smoke, decays smoothly, and retriggers while highlighted', () => {
+    const shared = materials();
+    const cottages = createCottages(shared);
+    try {
+      const windows = meshes(cottages.group).filter(mesh => mesh.name.includes('WarmStainedSugarGlass'));
+      expect(windows.length).toBeGreaterThan(7);
+      const window = windows[0];
+      const original = window.material as MeshStandardMaterial;
+      const baseline = original.emissiveIntensity;
+      let disposed = 0;
+      original.addEventListener('dispose', () => disposed++);
+      const highlighted = original.clone();
+      window.material = highlighted;
+      const puff = meshes(cottages.group).find(mesh => mesh.name.startsWith('MarshmallowSmoke'))!;
+      const calmScale = puff.scale.x;
+      cottages.react();
+      expect(original.emissiveIntensity).toBeGreaterThan(baseline * 2);
+      expect(highlighted.emissiveIntensity).toBe(original.emissiveIntensity);
+      cottages.update(0, 0);
+      expect(puff.scale.x).toBeGreaterThan(calmScale);
+      const peak = highlighted.emissiveIntensity;
+      cottages.update(0.5, 0.5);
+      expect(highlighted.emissiveIntensity).toBeLessThan(peak);
+      expect(highlighted.emissiveIntensity).toBeGreaterThan(baseline);
+      cottages.react();
+      expect(highlighted.emissiveIntensity).toBe(peak);
+      cottages.update(2, 2.5);
+      expect(original.emissiveIntensity).toBe(baseline);
+      expect(highlighted.emissiveIntensity).toBe(baseline);
+      expect(Object.values(shared.candyGlass).every(glass => glass.emissiveIntensity === 1)).toBe(true);
+      window.material = original;
+      highlighted.dispose();
+      cottages.dispose();
+      expect(disposed).toBe(1);
+    } finally { cottages.dispose(); }
+  });
+
   it('builds seven distinct profiles inside the non-overlapping layout footprints', () => {
     const cottages = createCottages(materials());
     try {
