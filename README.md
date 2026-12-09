@@ -20,9 +20,7 @@ Open the local address printed by Vite.
 ## Verification and build
 
 ```sh
-bun run typecheck   # type-check without emitting
-bun test            # unit tests
-bun run build       # production build into dist/
+mise run gate
 ```
 
 `bun run build` produces a static site in `dist/` that can be hosted on any static
@@ -54,8 +52,7 @@ keyboard shortcuts, the animation loop, and disposal of owned GPU resources and
 listeners on hot-module teardown.
 
 - `src/state/`: pure state container (`villageState.ts`: moods, landmarks, tour,
-  photo mode, audio, blizzard energy) and mood definitions (`moodPresets.ts`). No
-  DOM or Three.js imports.
+  photo mode, audio, blizzard energy) and mood definitions (`moodPresets.ts`).
 - `src/math/`: pure layout math (`villageLayout.ts`) placing the village while
   preserving the open front-center sightline.
 - `src/materials/`: procedural texture and material generation
@@ -66,3 +63,5 @@ listeners on hot-module teardown.
 - `src/interaction/`: camera director (orbit, focus flights, tour), landmark
   raycaster picking, and the procedural Web Audio soundscape.
 - `src/ui/`: the DOM HUD dock (`hud.ts`) for moods, landmarks, and toggles.
+
+The [state and layout boundary tests](tests/pureModules.test.ts) check that those modules build without browser globals or renderer dependencies.
