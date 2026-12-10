@@ -6,11 +6,13 @@ assets, and the experience works offline.
 
 ## Prerequisites
 
+- [mise](https://mise.jdx.dev), which installs the pinned Bun and hk versions from `mise.toml` (`mise install`) and runs the verification gate.
 - [Bun](https://bun.sh), used as the package manager, test runner, and script runner.
 
 ## Development
 
 ```sh
+mise install
 bun install
 bun run dev
 ```
