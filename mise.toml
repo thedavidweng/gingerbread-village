@@ -6,4 +6,4 @@ hk = "2.17.0"
 postinstall = "hk install --mise"
 
 [tasks.gate]
-run = ["bun run typecheck", "bun test", "bun run build"]
+run = ["bun run typecheck", "bun test", "bun run build", '''[ "$(wc -c < AGENTS.md)" -le 500 ] || { echo "AGENTS.md exceeds 500 bytes: move or trim content, do not raise the limit"; exit 1; }''']
