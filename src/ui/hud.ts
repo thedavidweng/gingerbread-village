@@ -32,7 +32,6 @@ export function createHud(
   root.className = 'hud';
   root.innerHTML = `
     <header class="hud-header">
-      <p class="hud-kicker">A LITTLE WORLD BAKED BY HAND</p>
       <h1 class="hud-title">Biscuit Hollow</h1>
     </header>
     <div class="hud-dock" role="group" aria-label="Village controls">
@@ -50,7 +49,7 @@ export function createHud(
       </details>
       <button type="button" class="hud-control" data-action="blizzard">Shake Snow</button>
       <button type="button" class="hud-control" data-action="tour" aria-pressed="false">Director Tour</button>
-      <button type="button" class="hud-control" data-action="audio" aria-pressed="false">Sound off</button>
+      <button type="button" class="hud-control" data-action="audio" aria-pressed="false">Sound</button>
       <button type="button" class="hud-control" data-action="photo" aria-pressed="false" aria-keyshortcuts="h">Photo Mode <kbd aria-hidden="true">H</kbd></button>
     </div>
     <p class="hud-caption">Drag to wander · Scroll to explore</p>
@@ -125,7 +124,6 @@ export function createHud(
 
     tourButton.setAttribute('aria-pressed', String(snapshot.tourActive));
     audioButton.setAttribute('aria-pressed', String(snapshot.audioEnabled));
-    audioButton.textContent = snapshot.audioEnabled ? 'Sound on' : 'Sound off';
     photoButton.setAttribute('aria-pressed', String(snapshot.photoMode));
   }
 
